@@ -1,0 +1,252 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ReleaseStatus {
+  DRAFT
+  SCHEDULED
+  RELEASED
+  ARCHIVED
+}
+
+enum Platform {
+  BEATPORT
+  SPOTIFY
+  APPLE_MUSIC
+  YOUTUBE_MUSIC
+  SOUNDCLOUD
+  BANDCAMP
+  DEEZER
+  TRAXSOURCE
+  AMAZON_MUSIC
+  TIDAL
+  RELEASE_LINK
+  OTHER
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  CANCELLED
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  SKIPPED
+  UNKNOWN
+}
+
+enum ImportStatus {
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+model User {
+  id                   String                 @id @default(cuid())
+  telegramId           BigInt                 @unique
+  username             String?
+  firstName            String?
+  languageCode         String?
+  notificationsEnabled Boolean                @default(false)
+  canMessage           Boolean                @default(false)
+  isDemo               Boolean                @default(false)
+  createdAt            DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime               @updatedAt @db.Timestamptz(3)
+  deliveries           NotificationDelivery[]
+
+  @@index([notificationsEnabled, canMessage])
+}
+
+model Artist {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  photoKey    String?
+  biography   String    @default("")
+  style       String    @default("")
+  socialLinks Json      @default("[]")
+  featured    Boolean   @default(false)
+  isDemo      Boolean   @default(false)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  releases    Release[]
+
+  @@index([featured])
+}
+
+model Genre {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  slug     String    @unique
+  releases Release[]
+}
+
+model Release {
+  id             String            @id @default(cuid())
+  title          String
+  slug           String            @unique
+  artistId       String
+  artist         Artist            @relation(fields: [artistId], references: [id], onDelete: Restrict)
+  /// Optional display credit for collaborations, e.g. "A & B"
+  artistCredit   String?
+  genreId        String?
+  genre          Genre?            @relation(fields: [genreId], references: [id], onDelete: SetNull)
+  coverKey       String?
+  /// Wall-clock release time in `timezone`: "YYYY-MM-DDTHH:mm"
+  releaseLocal   String?
+  timezone       String            @default("Europe/Warsaw")
+  /// Absolute instant derived from releaseLocal + timezone
+  releaseDate    DateTime?         @db.Timestamptz(3)
+  releaseYear    Int?
+  catalogNumber  String?           @unique
+  description    String            @default("")
+  status         ReleaseStatus     @default(DRAFT)
+  announce       Boolean           @default(true)
+  notify         Boolean           @default(true)
+  featured       Boolean           @default(false)
+  isDemo         Boolean           @default(false)
+  publishedAt    DateTime?         @db.Timestamptz(3)
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @db.Timestamptz(3)
+  tracks         Track[]
+  platformLinks  PlatformLink[]
+  notifications  NotificationJob[]
+
+  @@index([status, releaseDate])
+  @@index([artistId])
+  @@index([genreId])
+  @@index([releaseYear])
+}
+
+model Track {
+  id           String  @id @default(cuid())
+  releaseId    String
+  release      Release @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  title        String
+  mixName      String?
+  artistCredit String?
+  previewKey   String?
+  /// Seconds
+  duration     Int?
+  trackNumber  Int
+
+  @@unique([releaseId, trackNumber])
+}
+
+model PlatformLink {
+  id        String   @id @default(cuid())
+  releaseId String
+  release   Release  @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  platform  Platform
+  url       String
+  label     String?
+
+  @@unique([releaseId, platform])
+}
+
+model NotificationJob {
+  id           String                 @id @default(cuid())
+  releaseId    String
+  release      Release                @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  kind         String                 @default("RELEASE_PUBLISHED")
+  status       JobStatus              @default(PENDING)
+  createdAt    DateTime               @default(now()) @db.Timestamptz(3)
+  completedAt  DateTime?              @db.Timestamptz(3)
+  deliveries   NotificationDelivery[]
+
+  /// One announcement per release, ever.
+  @@unique([releaseId, kind])
+  @@index([status])
+}
+
+model NotificationDelivery {
+  id            String          @id @default(cuid())
+  jobId         String
+  job           NotificationJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status        DeliveryStatus  @default(PENDING)
+  attempts      Int             @default(0)
+  nextAttemptAt DateTime        @default(now()) @db.Timestamptz(3)
+  claimedAt     DateTime?       @db.Timestamptz(3)
+  sentAt        DateTime?       @db.Timestamptz(3)
+  error         String?
+
+  @@unique([jobId, userId])
+  @@index([status, nextAttemptAt])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model IntegrationSettings {
+  id        String   @id @default(cuid())
+  provider  String   @unique
+  enabled   Boolean  @default(false)
+  config    Json     @default("{}")
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model ImportJob {
+  id        String       @id @default(cuid())
+  source    String
+  fileName  String?
+  status    ImportStatus
+  total     Int
+  created   Int
+  skipped   Int
+  report    Json
+  createdBy String
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+}
+
+model AdminUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  passwordHash String
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  sessions     AdminSession[]
+}
+
+model AdminSession {
+  tokenHash String    @id
+  adminId   String
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime  @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  entity    String
+  entityId  String?
+  meta      Json     @default("{}")
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime @db.Timestamptz(3)
+
+  @@index([resetAt])
+}
