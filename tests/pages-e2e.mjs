@@ -54,11 +54,12 @@ async function context(options) {
 }
 
 // ---- empty catalogue, exactly as committed
-cpSync("content/catalog.json", `${OUT}/content/catalog.json`);
+// A fixture, not the live content: the label's real catalogue must not affect the tests.
+cpSync("tests/fixtures/empty-catalog.json", `${OUT}/content/catalog.json`);
 build();
 const phone = await context({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const user = await phone.newPage();
-await step("committed (empty) catalogue renders with logo and label links", async () => {
+await step("empty catalogue renders with logo and label links", async () => {
   await user.goto(`${site}/`); await user.waitForLoadState("networkidle");
   await user.getByText("The COOLT catalogue is coming").waitFor();
   assert.equal(await user.getByRole("link", { name: "Beatport" }).count(), 1);
@@ -68,7 +69,7 @@ await step("committed (empty) catalogue renders with logo and label links", asyn
 });
 
 // ---- admin against a simulated GitHub API
-const repo = { catalog: readFileSync("content/catalog.json"), sha: 1, files: new Map() };
+const repo = { catalog: readFileSync("tests/fixtures/empty-catalog.json"), sha: 1, files: new Map() };
 const desk = await context({ viewport: { width: 1100, height: 900 } });
 let telegramRequestedByAdmin = false;
 await desk.route("https://api.github.com/**", async (route) => {
@@ -90,7 +91,7 @@ await desk.route("https://raw.githubusercontent.com/**", (r) => { const f = repo
 const admin = await desk.newPage();
 admin.on("request", (r) => { if (r.url().includes("telegram")) telegramRequestedByAdmin = true; });
 const saved = () => JSON.parse(repo.catalog.toString());
-const savedOk = () => admin.getByText("Сохранено. Приложение обновится").waitFor();
+const savedOk = () => admin.getByText("Сохранено. Приложение обновится").first().waitFor();
 
 await step("admin rejects a wrong key and loads no third-party Telegram script", async () => {
   await admin.goto(`${site}/admin`); await admin.waitForLoadState("networkidle");
@@ -117,9 +118,10 @@ await step("admin creates a release with uploads, validation and preview", async
   await admin.locator('input[name="title"]').fill("Pages Signal");
   await admin.locator('select[name="status"]').selectOption("RELEASED");
   await admin.getByRole("button", { name: "Сохранить" }).click();
-  await admin.getByText(/нужна дата релиза/).waitFor();
+  await admin.getByText(/нужна дата релиза/).first().waitFor();
   assert.equal(saved().releases.length, 0);
-  await admin.locator('input[name="releaseLocal"]').fill("2026-01-15T10:00");
+  await admin.getByTestId("upload-covers").waitFor();
+  await admin.locator('input[name="releaseLocal"]').fill("2099-01-15T10:00");
   await admin.locator('input[name="genre"]').fill("Techno");
   await admin.locator('input[name="catalogNumber"]').fill("TEST-1");
   await admin.getByTestId("upload-covers").setInputFiles(`${OUT}/cover.png`);
@@ -132,6 +134,10 @@ await step("admin creates a release with uploads, validation and preview", async
   await admin.getByTestId("upload-previews").nth(1).setInputFiles(`${OUT}/preview.mp3`);
   await admin.getByText("Заменить превью").nth(1).waitFor();
   await admin.getByLabel("Ссылка Beatport").fill("https://www.beatport.com/release/test/1");
+  await admin.getByRole("button", { name: "Сохранить" }).click();
+  await admin.getByText("Это время ещё не наступило").first().waitFor();
+  assert.equal(saved().releases.length, 0);
+  await admin.locator('input[name="releaseLocal"]').fill("2026-01-15T10:00");
   await admin.getByRole("button", { name: "Предпросмотр" }).click();
   await admin.getByRole("link", { name: "Buy on Beatport" }).waitFor();
   await admin.getByRole("button", { name: "Вернуться к редактированию" }).click();

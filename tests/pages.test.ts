@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { dueAnnouncements } from "../static-site/lib/announce";
-import { validateCatalog, type Catalog, type ContentRelease } from "../static-site/lib/content";
+import { futureReleasedError, validateCatalog, type Catalog, type ContentRelease } from "../static-site/lib/content";
 import { toPublic } from "../static-site/lib/public";
 import real from "../content/catalog.json";
+import fixture from "./fixtures/empty-catalog.json";
 
 const release = (over: Partial<ContentRelease>): ContentRelease => ({
   slug: "a", title: "A", artist: "x", artistCredit: "", genre: "", catalogNumber: "", description: "", cover: "covers/aaaaaaaa.jpg",
@@ -10,7 +11,7 @@ const release = (over: Partial<ContentRelease>): ContentRelease => ({
   tracks: [{ title: "T", mixName: "", credit: "", preview: "previews/aaaaaaaa.mp3", duration: 30 }],
   links: [{ platform: "BEATPORT", url: "https://www.beatport.com/release/a/1", label: "" }], ...over,
 });
-const catalog = (releases: ContentRelease[]): Catalog => ({ ...(real as Catalog), artists: [{ slug: "x", name: "X", style: "", biography: "", photo: "", featured: false, socialLinks: [] }], releases });
+const catalog = (releases: ContentRelease[]): Catalog => ({ ...(fixture as Catalog), artists: [{ slug: "x", name: "X", style: "", biography: "", photo: "", featured: false, socialLinks: [] }], releases });
 const before = new Date("2027-01-10T08:59:00Z");
 const after = new Date("2027-01-10T09:01:00Z");
 
@@ -40,6 +41,13 @@ describe("GitHub Pages edition", () => {
     expect(dueAnnouncements(c, [], before)).toEqual([]);
     expect(dueAnnouncements(c, [], after).map((r) => r.slug)).toEqual(["a"]);
     expect(dueAnnouncements(c, ["a"], after)).toEqual([]);
+  });
+
+  it("flags Released with a future time without breaking the build", () => {
+    const early = release({ status: "RELEASED" });
+    expect(futureReleasedError(early, "Europe/Warsaw", before)).toContain("ещё не наступило");
+    expect(futureReleasedError(early, "Europe/Warsaw", after)).toBeNull();
+    expect(validateCatalog(catalog([early]))).toEqual([]);
   });
 
   it("rejects bad links, paths and incomplete releases", () => {

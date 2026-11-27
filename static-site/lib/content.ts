@@ -31,6 +31,20 @@ export function visibility(r: ContentRelease, timezone: string, now: Date): "rel
   return at <= now ? "released" : r.announce ? "upcoming" : "hidden";
 }
 
+const clock = (at: Date, timeZone: string) => new Intl.DateTimeFormat("ru-RU", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(at);
+
+/**
+ * Checked by the admin page when saving, not by the build: "Released" with a future time would
+ * be silently hidden, but such a record must not stop the whole site from being rebuilt.
+ */
+export function futureReleasedError(r: ContentRelease, timezone: string, now = new Date()): string | null {
+  const at = releaseInstant(r, timezone);
+  if (r.status !== "RELEASED" || !at || at <= now) return null;
+  return `Это время ещё не наступило: сейчас в поясе ${timezone} ${clock(now, timezone)}, а релиз назначен на ${clock(at, timezone)}. Укажите прошедшее время или выберите статус Scheduled.`;
+}
+
+export const nowIn = (timezone: string, now = new Date()) => clock(now, timezone);
+
 export function validateCatalog(c: Catalog): string[] {
   const errors: string[] = [];
   const media = (value: string, folder: string, where: string) => {

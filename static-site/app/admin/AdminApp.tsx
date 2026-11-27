@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Wordmark } from "@/components/Mark";
 import { Label } from "@/components/admin/ui";
-import { validateCatalog, type Catalog, type ContentArtist, type ContentRelease } from "@/static/lib/content";
+import { futureReleasedError, validateCatalog, type Catalog, type ContentArtist, type ContentRelease } from "@/static/lib/content";
 import { readCatalog, repoName, writeCatalog } from "@/static/lib/github";
 import { ArtistForm } from "./ArtistForm";
 import { ReleaseForm } from "./ReleaseForm";
@@ -94,8 +94,10 @@ export function AdminApp() {
       {tab === "site" && <SiteForm catalog={catalog} busy={busy} save={save} />}
 
       {tab === "releases" && (editing ? (
-        <ReleaseForm key={editing.index} token={token} catalog={catalog} index={editing.index} busy={busy} onCancel={close}
+        <ReleaseForm key={editing.index} token={token} catalog={catalog} index={editing.index} busy={busy} onCancel={close} status={status}
           onSave={async (release: ContentRelease | null) => {
+            const early = release && futureReleasedError(release, catalog.site.timezone);
+            if (early) return setMessage({ text: early, ok: false });
             const releases = [...catalog.releases];
             if (!release) releases.splice(editing.index, 1);
             else {

@@ -6,16 +6,16 @@ import { PlayerProvider } from "@/components/player/PlayerProvider";
 import { ReleaseView } from "@/components/ReleaseView";
 import { PLATFORMS, PLATFORM_KEYS, platformUrlError, type PlatformKey } from "@/lib/platforms";
 import { slugify } from "@/lib/slug";
-import type { Catalog, ContentRelease, ContentTrack, Status } from "@/static/lib/content";
+import { nowIn, type Catalog, type ContentRelease, ContentTrack, Status } from "@/static/lib/content";
 import { rawMediaUrl } from "@/static/lib/github";
 import { toPublic } from "@/static/lib/public";
 import { Check } from "./fields";
 import { Upload } from "./Upload";
 
 const emptyTrack: ContentTrack = { title: "", mixName: "", credit: "", preview: "", duration: null };
-type Props = { token: string; catalog: Catalog; index: number; busy: boolean; onCancel: () => void; onSave: (r: ContentRelease | null) => void };
+type Props = { token: string; catalog: Catalog; index: number; busy: boolean; onCancel: () => void; onSave: (r: ContentRelease | null) => void; status: React.ReactNode };
 
-export function ReleaseForm({ token, catalog, index, busy, onCancel, onSave }: Props) {
+export function ReleaseForm({ token, catalog, index, busy, onCancel, onSave, status }: Props) {
   const [r, setR] = useState<ContentRelease>(catalog.releases[index] ?? {
     slug: "", title: "", artist: catalog.artists[0]?.slug ?? "", artistCredit: "", genre: "", catalogNumber: "", description: "", cover: "",
     releaseLocal: "", status: "DRAFT", announce: true, notify: true, featured: false, tracks: [{ ...emptyTrack }], links: [{ platform: "BEATPORT", url: "", label: "" }],
@@ -59,7 +59,7 @@ export function ReleaseForm({ token, catalog, index, busy, onCancel, onSave }: P
         <Label text="Жанр"><input className="field" name="genre" value={r.genre} list="genres" onChange={(e) => set("genre", e.target.value)} /></Label>
         <datalist id="genres">{[...new Set(catalog.releases.map((x) => x.genre).filter(Boolean))].map((g) => <option key={g} value={g} />)}</datalist>
         <Label text="Каталожный номер"><input className="field" name="catalogNumber" value={r.catalogNumber} onChange={(e) => set("catalogNumber", e.target.value.trim())} /></Label>
-        <Label text={`Дата и время выхода (${catalog.site.timezone})`}><input className="field" name="releaseLocal" type="datetime-local" value={r.releaseLocal} onChange={(e) => set("releaseLocal", e.target.value)} /></Label>
+        <Label text={`Дата и время выхода (${catalog.site.timezone})`} hint={`Сейчас в этом поясе: ${nowIn(catalog.site.timezone)}. Часовой пояс меняется во вкладке «О лейбле».`}><input className="field" name="releaseLocal" type="datetime-local" value={r.releaseLocal} onChange={(e) => set("releaseLocal", e.target.value)} /></Label>
       </div>
       <Label text="Описание"><textarea className="field" rows={4} value={r.description} onChange={(e) => set("description", e.target.value)} /></Label>
       <section><h2 className="mb-2 text-xl">Обложка</h2><Upload token={token} kind="covers" value={r.cover} onBusy={onBusy} onChange={(f) => set("cover", f)} /></section>
@@ -102,6 +102,7 @@ export function ReleaseForm({ token, catalog, index, busy, onCancel, onSave }: P
         <Check checked={r.featured} onChange={(v) => set("featured", v)} text="Featured Release на главной" />
       </section>
       <div className="sticky bottom-0 flex flex-wrap gap-2 border-t border-line bg-ink py-3">
+        {status && <div className="w-full">{status}</div>}
         <button type="button" className="btn btn-acid cut" disabled={busy || uploads > 0} onClick={() => onSave(finished())}>{uploads ? "Идёт загрузка…" : busy ? "Сохраняем…" : "Сохранить"}</button>
         <button type="button" className="btn btn-line" onClick={() => setPreview(true)}>Предпросмотр</button>
         <button type="button" className="btn btn-line" onClick={onCancel}>Отмена</button>
