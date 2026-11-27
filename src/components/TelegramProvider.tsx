@@ -40,7 +40,10 @@ export function TelegramProvider({ children, demoMode, botUsername }: { children
     if (app.isVersionAtLeast("7.10")) app.setBottomBarColor?.("#0a0a0a");
     setWebApp(app);
     const start = app.initDataUnsafe.start_param;
-    if (start && /^[a-z0-9-]{1,80}$/.test(start) && !sessionStorageFlag("coolt-start")) router.replace(`/releases/${start}`);
+    if (start && /^[a-z0-9-]{1,80}$/.test(start) && !sessionStorageFlag("coolt-start")) {
+      // push, not replace: Back must return to Home instead of leaving the app.
+      router.push(`/releases/${start}`);
+    }
   }, [router]);
 
   useEffect(() => { const t = setTimeout(() => setSettled(true), 4000); return () => clearTimeout(t); }, []);
