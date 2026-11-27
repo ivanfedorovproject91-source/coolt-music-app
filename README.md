@@ -4,6 +4,11 @@
 
 Каталог релизов с аудиоплеером, артисты, уведомления о новой музыке, защищённая админ-панель и публикация по расписанию.
 
+## Две версии
+
+- **Бесплатная, только GitHub** (GitHub Pages и Actions, без сервера и базы): **[пошаговая инструкция](docs/GITHUB.md)**. Контент лежит в `content/`, сборка `npm run pages:build`, тест `npm run test:pages`.
+- **Серверная** (PostgreSQL, личные уведомления, отвечающий бот). Разделы ниже относятся к ней.
+
 ## Стек
 
 Next.js 16 (App Router) · React 19 · TypeScript 5 · Tailwind CSS 4 · Motion · PostgreSQL · Prisma 7 · Zod · sharp · S3-совместимое или локальное хранилище · Telegram Bot API и WebApp SDK · Vitest.
@@ -76,6 +81,7 @@ tests/                unit, база, e2e
 
 ## Документы
 
+- [Бесплатный запуск на GitHub](docs/GITHUB.md)
 - [Развёртывание, ENV, Telegram, домен](docs/DEPLOYMENT.md)
 - [Интеграция Proton](docs/PROTON.md)
 
