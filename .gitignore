@@ -12,3 +12,5 @@ coverage/
 test-artifacts/
 .DS_Store
 src/generated/
+.pages-build/
+.announce.json

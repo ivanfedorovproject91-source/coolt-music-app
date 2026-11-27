@@ -1,0 +1,15 @@
+{
+  "site": {
+    "slogan": "Independent electronic music.",
+    "about": "COOLT is an independent electronic music label.",
+    "contactEmail": "",
+    "timezone": "Europe/Warsaw",
+    "telegramChannel": "",
+    "links": [
+      { "label": "Beatport", "url": "https://www.beatport.com/label/coolt-records/103109" },
+      { "label": "Proton", "url": "https://www.protonradio.com/labels/3004/coolt-records/releases" }
+    ]
+  },
+  "artists": [],
+  "releases": []
+}

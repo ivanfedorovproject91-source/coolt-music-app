@@ -13,11 +13,13 @@
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "node tests/e2e.mjs",
+    "test:pages": "node tests/pages-e2e.mjs",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:seed:demo": "tsx --env-file-if-exists=.env scripts/seed-demo.ts",
     "admin:create": "tsx --env-file-if-exists=.env scripts/create-admin.ts",
     "bot:setup": "tsx --env-file-if-exists=.env scripts/setup-bot.ts",
+    "pages:build": "tsx static-site/build.ts",
     "worker": "tsx --env-file-if-exists=.env scripts/worker.ts"
   },
   "dependencies": {
