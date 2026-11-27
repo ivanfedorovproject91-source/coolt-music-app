@@ -1,0 +1,14 @@
+{
+  "releases": [
+    {
+      "catalogNumber": "EXAMPLE001",
+      "title": "Example Release",
+      "artist": "Example Artist",
+      "releaseDate": "2027-01-15T00:00",
+      "genre": "Techno",
+      "description": "",
+      "tracks": [{ "title": "Example Track", "mixName": "Original Mix" }],
+      "links": { "BEATPORT": "https://www.beatport.com/release/example/1" }
+    }
+  ]
+}

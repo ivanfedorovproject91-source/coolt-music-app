@@ -1,0 +1,50 @@
+# Single-server deployment: database, migrations, web app and scheduler.
+# Put an HTTPS reverse proxy (Caddy, nginx, Traefik) in front of port 3000.
+x-app: &app
+  build: .
+  image: coolt-music-app
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql://coolt:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/coolt
+    DEMO_MODE: "false"
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: coolt
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: coolt
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coolt"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: ["npm", "run", "db:migrate"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    <<: *app
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["media:/app/storage"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *app
+    restart: unless-stopped
+    command: ["npm", "run", "worker"]
+    environment:
+      WORKER_TARGET_URL: http://web:3000
+      DEMO_MODE: "false"
+    depends_on: [web]
+
+volumes:
+  pgdata:
+  media:
