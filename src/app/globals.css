@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0a0a;
+  --color-panel: #151515;
+  --color-line: #262626;
+  --color-acid: #d9f34a;
+  --color-mute: #9a9a9a;
+  --color-danger: #ff6b5e;
+  --font-display: "Jost Variable", "Futura", sans-serif;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --safe-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --safe-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+  --nav-h: 60px;
+}
+
+@layer base {
+  body { background: var(--color-ink); color: #fff; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-acid); outline-offset: 2px; }
+}
+
+@layer components {
+  .shell { width: 100%; max-width: 64rem; margin-inline: auto; padding-inline: 16px; }
+  .h-page { font: 500 clamp(2rem, 8vw, 3.25rem)/1 var(--font-display); letter-spacing: -0.015em; }
+  .h-section { font: 500 1.375rem/1.2 var(--font-display); }
+
+  /* The 45° terminal taken from the L and T of the wordmark. */
+  .cut { clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 28px 0 20px;
+    font: 600 0.9375rem/1.2 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-acid { background: var(--color-acid); color: var(--color-ink); }
+  .btn-acid:hover { background: #e6fb6a; }
+  .btn-line { border: 1px solid #3a3a3a; padding-right: 20px; }
+  .btn-line:hover { border-color: #fff; }
+
+  .field { width: 100%; min-height: 44px; background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 2px; padding: 9px 12px; font-size: 1rem; color: #fff; }
+  .field:focus { border-color: var(--color-acid); outline: none; }
+  .field[aria-invalid="true"] { border-color: var(--color-danger); }
+
+  .grid-releases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
+  @media (min-width: 640px) { .grid-releases { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 20px; } }
+  @media (min-width: 960px) { .grid-releases { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  .skeleton { background: var(--color-panel); animation: breathe 1.4s ease-in-out infinite; }
+
+  /* Vertical catalogue number, like the spine of a record sleeve. */
+  .spine { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 0.75rem/1 var(--font-display); letter-spacing: .22em; color: var(--color-mute); }
+
+  .seek { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; touch-action: none; }
+  .seek::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--color-acid) var(--p, 0%), #3a3a3a var(--p, 0%)); }
+  .seek::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 14px; margin-top: -6px; background: var(--color-acid); }
+  .seek::-moz-range-track { height: 2px; background: #3a3a3a; }
+  .seek::-moz-range-progress { height: 2px; background: var(--color-acid); }
+  .seek::-moz-range-thumb { width: 4px; height: 14px; border: 0; border-radius: 0; background: var(--color-acid); }
+  .seek:disabled { cursor: default; opacity: .5; }
+}
+
+@keyframes breathe { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
