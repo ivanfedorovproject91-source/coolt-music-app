@@ -6,10 +6,31 @@
     "timezone": "Europe/Warsaw",
     "telegramChannel": "",
     "links": [
-      { "label": "Beatport", "url": "https://www.beatport.com/label/coolt-records/103109" },
-      { "label": "Proton", "url": "https://www.protonradio.com/labels/3004/coolt-records/releases" }
+      {
+        "label": "Beatport",
+        "url": "https://www.beatport.com/label/coolt-records/103109"
+      },
+      {
+        "label": "Proton",
+        "url": "https://www.protonradio.com/labels/3004/coolt-records/releases"
+      }
     ]
   },
-  "artists": [],
+  "artists": [
+    {
+      "slug": "ivan-vegas",
+      "name": "Ivan Vegas",
+      "style": "Organic House, Deep House",
+      "biography": "Тест",
+      "photo": "photos/0620c3c0-e1a8-4ff2-9a4a-4ad5e8a04427.jpg",
+      "featured": true,
+      "socialLinks": [
+        {
+          "label": "VK",
+          "url": "https://vk.ru/dj_ivan_vegas"
+        }
+      ]
+    }
+  ],
   "releases": []
 }
