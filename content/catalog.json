@@ -32,5 +32,37 @@
       ]
     }
   ],
-  "releases": []
+  "releases": [
+    {
+      "slug": "good-vibes-only",
+      "title": "Good Vibes Only",
+      "artist": "ivan-vegas",
+      "artistCredit": "Ivan Vegas",
+      "genre": "DnB",
+      "catalogNumber": "060",
+      "description": "Ivan Vegas — «Good Vibes Only» официально в каталоге COOLT.",
+      "cover": "covers/cb7164bb-70f0-4478-ad5a-035e6d8804b1.jpg",
+      "releaseLocal": "2026-11-27T22:30",
+      "status": "RELEASED",
+      "announce": true,
+      "notify": true,
+      "featured": false,
+      "tracks": [
+        {
+          "title": "Good Vibes Only",
+          "mixName": "Extended Mix",
+          "credit": "",
+          "preview": "previews/7739cebf-5458-4f1e-9414-3c98aaf91528.mp3",
+          "duration": 18
+        }
+      ],
+      "links": [
+        {
+          "platform": "BEATPORT",
+          "url": "https://www.beatport.com/release/good-vibes-only/7633867?a_aid=684cb9404a358&a_cid=0be88686",
+          "label": ""
+        }
+      ]
+    }
+  ]
 }
